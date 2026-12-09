@@ -53,5 +53,18 @@ async function request(path, bearer, method = 'GET', body) {
   assert(afterUpdate.status === 200 && afterUpdate.body.fullName === updated.fullName, 'updated value');
   assert((await request(path, a, 'POST', patient)).status === 409, 'same tenant duplicate');
   assert((await request(path, b, 'POST', patient)).status === 201, 'separate tenant duplicate');
+  const employees = '/api/client/employees';
+  const employee = {fullName: 'Synthetic Employee', email: 'employee@example.invalid', role: 'Synthetic',
+    department: 'Synthetic', phone: '00000000000', accessLevel: 'Membro', active: true};
+  const createdEmployee = await request(employees, a, 'POST', employee);
+  assert(createdEmployee.status === 201 && createdEmployee.body?.id, `create employee: ${createdEmployee.status}`);
+  assert((await request(`${employees}/${createdEmployee.body.id}`, a)).status === 200, 'owner employee access');
+  assert((await request(`${employees}/${createdEmployee.body.id}`, b)).status === 404, 'cross-tenant employee id access');
+  assert((await request(`${employees}/email/${encodeURIComponent(employee.email)}`, a)).status === 200, 'owner employee email search');
+  assert((await request(`${employees}/email/${encodeURIComponent(employee.email)}`, b)).status === 404, 'cross-tenant employee email search');
+  const employeeList = await request(employees, b);
+  assert(employeeList.status === 200 && Array.isArray(employeeList.body) && employeeList.body.length === 0, 'cross-tenant employee list');
+  assert((await request(employees, a, 'POST', employee)).status === 409, 'same tenant employee duplicate');
+  assert((await request(employees, b, 'POST', employee)).status === 201, 'separate tenant employee duplicate');
   console.log('Synthetic client tenant isolation smoke passed');
 })().catch(error => { console.error(error.message); process.exitCode = 1; });
