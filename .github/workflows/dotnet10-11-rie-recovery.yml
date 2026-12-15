@@ -1,0 +1,121 @@
+name: Synthetic client API .NET 10 to 11 recovery in Lambda emulators
+on:
+  push:
+    branches:
+      - experiment/dotnet11-client
+      - experiment/dotnet11-client-recovery
+    paths:
+      - '**/*.cs'
+      - '**/*.csproj'
+      - 'experiments/dotnet11-client-rie/recovery-smoke.cjs'
+      - '.github/workflows/dotnet10-11-rie-recovery.yml'
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vyracare/vyracare-api-client
+          ref: c4c5262acdb94d8f6b3d0ac22a36a38cde6c9a35
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vyracare/vyracare-infra-pipes-dot-net
+          ref: 047cdb3c094fa9cb20157faae880bdc02cb498e6
+          path: experimental-infra
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.404
+            11.0.101
+      - name: Publish synthetic .NET 10 baseline
+        working-directory: baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/client-rie-recovery"
+          mkdir -p "$work"
+          dotnet publish Vyracare.Api.Client.csproj -c Release -r linux-x64 --self-contained true -p:RuntimeFrameworkVersion=10.0.16 -o "$work/old"
+      - name: Publish synthetic .NET 11 candidate
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/client-rie-recovery"
+          dotnet publish Vyracare.Api.Client.csproj -c Release -r linux-x64 --self-contained true -p:RuntimeFrameworkVersion=11.0.1 -o "$work/candidate"
+      - name: Verify runtime versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/client-rie-recovery"
+          python3 - "$work" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          for name, expected in [('old', '10.0.16'), ('candidate', '11.0.1')]:
+              options = json.loads((root / name / 'Vyracare.Api.Client.runtimeconfig.json').read_text())['runtimeOptions']
+              frameworks = {item['name']: item['version'] for item in options.get('includedFrameworks', [])}
+              assert frameworks.get('Microsoft.NETCore.App') == expected, frameworks
+              assert frameworks.get('Microsoft.AspNetCore.App') == expected, frameworks
+          PY
+      - name: Prepare isolated Lambda emulators and MongoDB
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/client-rie-recovery"
+          network="client-rie-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker build -f experimental-infra/infra-generic/Dockerfile.synthetic-icu -t client-rie-runtime experimental-infra/infra-generic
+          mkdir -p "$work/icu" "$work/old-rie/lib"
+          docker run --rm --network none --entrypoint /bin/sh -v "$work/icu:/out" client-rie-runtime -c 'for lib in libicudata libicui18n libicuuc; do cp -L "/usr/lib64/$lib.so.67" "/out/$lib.so.67"; done'
+          cp -a "$work/old/." "$work/old-rie/"
+          cp "$work/old/Vyracare.Api.Client" "$work/old-rie/bootstrap"
+          chmod 755 "$work/old-rie/bootstrap"
+          cp "$work/icu/"*.so.67 "$work/old-rie/lib/"
+          # The baseline checkout contains production SSM parameter names. Replace them before startup.
+          cat > "$work/old-rie/appsettings.json" <<'JSON'
+          {"Jwt":{"Issuer":"synthetic","Audience":"synthetic"},"Mongo":{"Database":"synthetic_client"}}
+          JSON
+          python3 experimental-infra/infra-generic/stage_dotnet11_synthetic.py "$work/candidate" "$work/icu" "$work/candidate-rie" Vyracare.Api.Client
+          docker pull mongo@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1 >/dev/null
+          docker network create --internal "$network" >/dev/null
+          mongo=""
+          old=""
+          candidate=""
+          cleanup() {
+            for id in "$candidate" "$old" "$mongo"; do
+              if [ -n "$id" ]; then docker rm -f "$id" >/dev/null 2>&1 || true; fi
+            done
+            docker network rm "$network" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          mongo="$(docker run -d --network "$network" --network-alias mongo mongo@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1 --quiet)"
+          for name in old candidate; do
+            alias="rie-$name"
+            if [ "$name" = old ]; then stage="$work/old-rie"; else stage="$work/candidate-rie"; fi
+            id="$(docker run -d --network "$network" --network-alias "$alias" -v "$stage:/var/task:ro" \
+              -e 'DOTNET_SYSTEM_GLOBALIZATION_APPLOCALICU=67' -e 'AWS_EC2_METADATA_DISABLED=true' \
+              -e 'Jwt__Key=synthetic-client-rie-never-use-for-real' -e 'Jwt__Issuer=synthetic' -e 'Jwt__Audience=synthetic' \
+              -e 'Mongo__ConnectionString=mongodb://mongo:27017/?serverSelectionTimeoutMS=5000' \
+              -e 'Mongo__Database=synthetic_client' client-rie-runtime unused)"
+            if [ "$name" = old ]; then old="$id"; else candidate="$id"; fi
+          done
+          ready=false
+          for attempt in $(seq 1 30); do
+            if docker exec "$mongo" mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' | grep -q 1; then ready=true; break; fi
+            sleep 2
+          done
+          test "$ready" = true
+          mkdir -p "$work/evidence"
+          docker run --rm --network "$network" -v "$PWD/candidate/experiments/dotnet11-client-rie:/scripts:ro" -v "$work/evidence:/evidence" node@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f node /scripts/recovery-smoke.cjs prepare || { docker logs "$old"; docker logs "$candidate"; exit 1; }
+          docker stop "$candidate" >/dev/null
+          test "$(docker inspect -f '{{.State.Running}}' "$candidate")" = false
+          docker run --rm --network "$network" -v "$PWD/candidate/experiments/dotnet11-client-rie:/scripts:ro" -v "$work/evidence:/evidence:ro" node@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f node /scripts/recovery-smoke.cjs verify || { docker logs "$old"; exit 1; }
+          echo 'Synthetic compatibility only; this did not exercise the AWS-managed Lambda runtime or rollback.'
