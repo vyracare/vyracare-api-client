@@ -2,6 +2,8 @@ name: .NET 11 client pilot (no deployment)
 on:
   push:
     branches: [experiment/dotnet11-client, experiment/client-dotnet11-security]
+  pull_request:
+    branches: [develop]
   workflow_dispatch:
 permissions:
   contents: read
