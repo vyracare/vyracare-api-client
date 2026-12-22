@@ -25,5 +25,6 @@ public sealed record UpdatePatientRequest(
     string? SunExposure,
     bool Smoking,
     bool Alcohol,
-    bool PregnantOrBreastfeeding
+    bool PregnantOrBreastfeeding,
+    Vyracare.Api.Client.Features.Patients.Shared.PatientContraindicationsRequest? Contraindications = null
 );

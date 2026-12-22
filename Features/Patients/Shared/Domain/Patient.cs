@@ -123,6 +123,7 @@ public sealed class Patient
 /// Obtém ou define o valor da propriedade P re gn an tO rB re as tf ee di ng.
 /// </summary>
     public bool PregnantOrBreastfeeding { get; set; }
+    public PatientContraindications? Contraindications { get; set; }
 /// <summary>
 /// Obtém ou define se o consentimento correspondente foi registrado.
 /// </summary>
@@ -140,4 +141,22 @@ public sealed class Patient
 /// Obtém ou define a data da última atualização do registro.
 /// </summary>
     public DateTime UpdatedAt { get; set; }
+}
+
+public sealed class PatientContraindications
+{
+    public bool? CosmeticsOrBotanicalAllergy { get; set; }
+    public bool? SkinSensitivity { get; set; }
+    public bool? SensitizedFacialSkinOrWounds { get; set; }
+    public bool? UsesAcidsOrDermatologicTreatment { get; set; }
+    public bool? PacemakerOrImplantedDevice { get; set; }
+    public bool? EpilepsySeizuresOrCardiacIssue { get; set; }
+    public bool? MetalImplantsInTreatmentArea { get; set; }
+    public bool? PhotosensitivityOrLightTriggeredEpilepsy { get; set; }
+    public bool? UsesPhotosensitizingMedication { get; set; }
+    public bool? OcularConditionRequiringLightPrecautions { get; set; }
+    public bool? ActiveDermatologicCondition { get; set; }
+    public bool? RecentFacialProcedure { get; set; }
+    public bool? PregnantOrPossiblePregnancy { get; set; }
+    public string? Details { get; set; }
 }
