@@ -43,11 +43,30 @@ public sealed class PatientDocument
     [BsonElement("smoking")] public bool Smoking { get; set; }
     [BsonElement("alcohol")] public bool Alcohol { get; set; }
     [BsonElement("pregnantOrBreastfeeding")] public bool PregnantOrBreastfeeding { get; set; }
+    [BsonElement("contraindications")] public PatientContraindicationsDocument? Contraindications { get; set; }
     [BsonElement("consent")] public bool Consent { get; set; }
     [BsonElement("notes")] public string? Notes { get; set; }
     [BsonElement("professionalNotes")] public List<PatientNoteDocument> ProfessionalNotes { get; set; } = [];
     [BsonElement("createdAt")] public DateTime CreatedAt { get; set; }
     [BsonElement("updatedAt")] public DateTime UpdatedAt { get; set; }
+}
+
+public sealed class PatientContraindicationsDocument
+{
+    [BsonElement("cosmeticsOrBotanicalAllergy")] public bool? CosmeticsOrBotanicalAllergy { get; set; }
+    [BsonElement("skinSensitivity")] public bool? SkinSensitivity { get; set; }
+    [BsonElement("sensitizedFacialSkinOrWounds")] public bool? SensitizedFacialSkinOrWounds { get; set; }
+    [BsonElement("usesAcidsOrDermatologicTreatment")] public bool? UsesAcidsOrDermatologicTreatment { get; set; }
+    [BsonElement("pacemakerOrImplantedDevice")] public bool? PacemakerOrImplantedDevice { get; set; }
+    [BsonElement("epilepsySeizuresOrCardiacIssue")] public bool? EpilepsySeizuresOrCardiacIssue { get; set; }
+    [BsonElement("metalImplantsInTreatmentArea")] public bool? MetalImplantsInTreatmentArea { get; set; }
+    [BsonElement("photosensitivityOrLightTriggeredEpilepsy")] public bool? PhotosensitivityOrLightTriggeredEpilepsy { get; set; }
+    [BsonElement("usesPhotosensitizingMedication")] public bool? UsesPhotosensitizingMedication { get; set; }
+    [BsonElement("ocularConditionRequiringLightPrecautions")] public bool? OcularConditionRequiringLightPrecautions { get; set; }
+    [BsonElement("activeDermatologicCondition")] public bool? ActiveDermatologicCondition { get; set; }
+    [BsonElement("recentFacialProcedure")] public bool? RecentFacialProcedure { get; set; }
+    [BsonElement("pregnantOrPossiblePregnancy")] public bool? PregnantOrPossiblePregnancy { get; set; }
+    [BsonElement("details")] public string? Details { get; set; }
 }
 
 public sealed class PatientNoteDocument

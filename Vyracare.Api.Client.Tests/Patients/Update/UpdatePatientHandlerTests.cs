@@ -1,5 +1,6 @@
 using Vyracare.Api.Client.Common.Time;
 using Vyracare.Api.Client.Features.Patients.Shared.Domain;
+using Vyracare.Api.Client.Features.Patients.Shared;
 using Vyracare.Api.Client.Features.Patients.Shared.Ports;
 using Vyracare.Api.Client.Features.Patients.Update;
 
@@ -23,8 +24,30 @@ public sealed class UpdatePatientHandlerTests
         Assert.Equal("Mista", patient.SkinType);
         Assert.True(patient.Consent);
         Assert.Equal("Nota original", patient.Notes);
+        Assert.True(patient.Contraindications?.CosmeticsOrBotanicalAllergy);
+        Assert.Equal("Alergia anterior", patient.Contraindications?.Details);
         Assert.Single(patient.ProfessionalNotes);
         Assert.Equal(new FixedClock().UtcNow, patient.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task Deve_atualizar_respostas_de_contraindicacoes_quando_informadas()
+    {
+        var patient = BuildPatient();
+        var repository = new FakePatientRepository(patient);
+        var handler = new UpdatePatientHandler(repository, new FixedClock());
+        var request = BuildRequest() with
+        {
+            Contraindications = new PatientContraindicationsRequest(
+                false, true, false, false, false, false, false, false, false, false, false, false, false, "Pele sensível")
+        };
+
+        var result = await handler.HandleAsync(patient.Id!, request);
+
+        Assert.True(result.IsSuccess);
+        Assert.False(patient.Contraindications?.CosmeticsOrBotanicalAllergy);
+        Assert.True(patient.Contraindications?.SkinSensitivity);
+        Assert.Equal("Pele sensível", patient.Contraindications?.Details);
     }
 
     [Fact]
@@ -45,6 +68,11 @@ public sealed class UpdatePatientHandlerTests
         SkinType = "Mista",
         Consent = true,
         Notes = "Nota original",
+        Contraindications = new PatientContraindications
+        {
+            CosmeticsOrBotanicalAllergy = true,
+            Details = "Alergia anterior"
+        },
         ProfessionalNotes = [new PatientNote { Content = "Historico original" }],
         CreatedAt = new DateTime(2026, 10, 1, 12, 0, 0, DateTimeKind.Utc),
         UpdatedAt = new DateTime(2026, 10, 1, 12, 0, 0, DateTimeKind.Utc)

@@ -1,6 +1,7 @@
 using Vyracare.Api.Client.Common.Results;
 using Vyracare.Api.Client.Common.Time;
 using Vyracare.Api.Client.Features.Patients.Create;
+using Vyracare.Api.Client.Features.Patients.Shared;
 using Vyracare.Api.Client.Features.Patients.Shared.Domain;
 using Vyracare.Api.Client.Features.Patients.Shared.Ports;
 
@@ -38,6 +39,9 @@ public sealed class CreatePatientHandlerTests
 
         Assert.True(result.IsSuccess);
         Assert.Single(repository.Items);
+        Assert.True(repository.Items[0].Contraindications?.CosmeticsOrBotanicalAllergy);
+        Assert.False(repository.Items[0].Contraindications?.SkinSensitivity);
+        Assert.Equal("Alergia a cosmético", repository.Items[0].Contraindications?.Details);
         var openingNote = Assert.Single(repository.Items[0].ProfessionalNotes);
         Assert.Equal(PatientNote.RecordOpenedKind, openingNote.Kind);
         Assert.Equal("employee-1", openingNote.AuthorId);
@@ -75,7 +79,9 @@ public sealed class CreatePatientHandlerTests
         false,
         false,
         true,
-        "  Nota registrada na abertura  "
+        "  Nota registrada na abertura  ",
+        new PatientContraindicationsRequest(
+            true, false, null, null, false, false, false, false, false, false, false, false, false, " Alergia a cosmético ")
     );
 
     private sealed class FakePatientRepository : IPatientRepository
