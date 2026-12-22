@@ -122,28 +122,12 @@ public sealed class MongoPatientRepository : IPatientRepository
         Medications = patient.Medications,
         PreviousSurgeries = patient.PreviousSurgeries,
         AestheticProcedures = patient.AestheticProcedures,
+        Contraindications = patient.Contraindications is null ? null : MapContraindicationsToDocument(patient.Contraindications),
         SkinType = patient.SkinType,
         SunExposure = patient.SunExposure,
         Smoking = patient.Smoking,
         Alcohol = patient.Alcohol,
         PregnantOrBreastfeeding = patient.PregnantOrBreastfeeding,
-        Contraindications = patient.Contraindications is null ? null : new PatientContraindicationsDocument
-        {
-            CosmeticsOrBotanicalAllergy = patient.Contraindications.CosmeticsOrBotanicalAllergy,
-            SkinSensitivity = patient.Contraindications.SkinSensitivity,
-            SensitizedFacialSkinOrWounds = patient.Contraindications.SensitizedFacialSkinOrWounds,
-            UsesAcidsOrDermatologicTreatment = patient.Contraindications.UsesAcidsOrDermatologicTreatment,
-            PacemakerOrImplantedDevice = patient.Contraindications.PacemakerOrImplantedDevice,
-            EpilepsySeizuresOrCardiacIssue = patient.Contraindications.EpilepsySeizuresOrCardiacIssue,
-            MetalImplantsInTreatmentArea = patient.Contraindications.MetalImplantsInTreatmentArea,
-            PhotosensitivityOrLightTriggeredEpilepsy = patient.Contraindications.PhotosensitivityOrLightTriggeredEpilepsy,
-            UsesPhotosensitizingMedication = patient.Contraindications.UsesPhotosensitizingMedication,
-            OcularConditionRequiringLightPrecautions = patient.Contraindications.OcularConditionRequiringLightPrecautions,
-            ActiveDermatologicCondition = patient.Contraindications.ActiveDermatologicCondition,
-            RecentFacialProcedure = patient.Contraindications.RecentFacialProcedure,
-            PregnantOrPossiblePregnancy = patient.Contraindications.PregnantOrPossiblePregnancy,
-            Details = patient.Contraindications.Details
-        },
         Consent = patient.Consent,
         Notes = patient.Notes,
         ProfessionalNotes = patient.ProfessionalNotes.Select(MapNoteToDocument).ToList(),
@@ -176,34 +160,52 @@ public sealed class MongoPatientRepository : IPatientRepository
         Medications = document.Medications,
         PreviousSurgeries = document.PreviousSurgeries,
         AestheticProcedures = document.AestheticProcedures,
+        Contraindications = document.Contraindications is null ? null : MapContraindicationsToDomain(document.Contraindications),
         SkinType = document.SkinType,
         SunExposure = document.SunExposure,
         Smoking = document.Smoking,
         Alcohol = document.Alcohol,
         PregnantOrBreastfeeding = document.PregnantOrBreastfeeding,
-        Contraindications = document.Contraindications is null ? null : new PatientContraindications
-        {
-            CosmeticsOrBotanicalAllergy = document.Contraindications.CosmeticsOrBotanicalAllergy,
-            SkinSensitivity = document.Contraindications.SkinSensitivity,
-            SensitizedFacialSkinOrWounds = document.Contraindications.SensitizedFacialSkinOrWounds,
-            UsesAcidsOrDermatologicTreatment = document.Contraindications.UsesAcidsOrDermatologicTreatment,
-            PacemakerOrImplantedDevice = document.Contraindications.PacemakerOrImplantedDevice,
-            EpilepsySeizuresOrCardiacIssue = document.Contraindications.EpilepsySeizuresOrCardiacIssue,
-            MetalImplantsInTreatmentArea = document.Contraindications.MetalImplantsInTreatmentArea,
-            PhotosensitivityOrLightTriggeredEpilepsy = document.Contraindications.PhotosensitivityOrLightTriggeredEpilepsy,
-            UsesPhotosensitizingMedication = document.Contraindications.UsesPhotosensitizingMedication,
-            OcularConditionRequiringLightPrecautions = document.Contraindications.OcularConditionRequiringLightPrecautions,
-            ActiveDermatologicCondition = document.Contraindications.ActiveDermatologicCondition,
-            RecentFacialProcedure = document.Contraindications.RecentFacialProcedure,
-            PregnantOrPossiblePregnancy = document.Contraindications.PregnantOrPossiblePregnancy,
-            Details = document.Contraindications.Details
-        },
         Consent = document.Consent,
         Notes = document.Notes,
         ProfessionalNotes = (document.ProfessionalNotes ?? []).Select(MapNoteToDomain).ToList(),
         CreatedAt = document.CreatedAt,
         UpdatedAt = document.UpdatedAt
     };
+
+    private static PatientContraindicationsDocument MapContraindicationsToDocument(PatientContraindications value) => new()
+    {
+        CosmeticsOrBotanicalAllergy = value.CosmeticsOrBotanicalAllergy,
+        SensitiveSkin = value.SensitiveSkin,
+        FacialSkinSensitizedOrWounded = value.FacialSkinSensitizedOrWounded,
+        UsesAcidsOrDermatologicalTreatments = value.UsesAcidsOrDermatologicalTreatments,
+        HasPacemakerOrImplantedDevice = value.HasPacemakerOrImplantedDevice,
+        HasEpilepsyConvulsionsOrHeartProblems = value.HasEpilepsyConvulsionsOrHeartProblems,
+        HasMetalImplantsInTreatmentArea = value.HasMetalImplantsInTreatmentArea,
+        HasPhotosensitivityOrLightTriggeredEpilepsy = value.HasPhotosensitivityOrLightTriggeredEpilepsy,
+        UsesPhotosensitizingMedication = value.UsesPhotosensitizingMedication,
+        HasEyeConditionRequiringLightCare = value.HasEyeConditionRequiringLightCare,
+        HasRosaceaDermatitisPsoriasisOrActiveHerpes = value.HasRosaceaDermatitisPsoriasisOrActiveHerpes,
+        HadRecentPeelingLaserOrFacialProcedure = value.HadRecentPeelingLaserOrFacialProcedure,
+        IsPregnantOrPossiblyPregnant = value.IsPregnantOrPossiblyPregnant,
+        Details = value.Details
+    };
+
+    private static PatientContraindications MapContraindicationsToDomain(PatientContraindicationsDocument value) => new(
+        value.CosmeticsOrBotanicalAllergy,
+        value.SensitiveSkin,
+        value.FacialSkinSensitizedOrWounded,
+        value.UsesAcidsOrDermatologicalTreatments,
+        value.HasPacemakerOrImplantedDevice,
+        value.HasEpilepsyConvulsionsOrHeartProblems,
+        value.HasMetalImplantsInTreatmentArea,
+        value.HasPhotosensitivityOrLightTriggeredEpilepsy,
+        value.UsesPhotosensitizingMedication,
+        value.HasEyeConditionRequiringLightCare,
+        value.HasRosaceaDermatitisPsoriasisOrActiveHerpes,
+        value.HadRecentPeelingLaserOrFacialProcedure,
+        value.IsPregnantOrPossiblyPregnant,
+        value.Details);
 
     private static PatientNoteDocument MapNoteToDocument(PatientNote note) => new()
     {

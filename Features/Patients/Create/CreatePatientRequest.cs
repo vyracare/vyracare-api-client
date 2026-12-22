@@ -33,5 +33,5 @@ public sealed record CreatePatientRequest(
     bool PregnantOrBreastfeeding,
     bool Consent,
     string? Notes,
-    Vyracare.Api.Client.Features.Patients.Shared.PatientContraindicationsRequest? Contraindications = null
+    Vyracare.Api.Client.Features.Patients.Shared.Domain.PatientContraindications? Contraindications = null
 );

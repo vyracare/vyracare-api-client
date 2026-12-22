@@ -50,30 +50,14 @@ public sealed class UpdatePatientHandler
         patient.Medications = request.Medications;
         patient.PreviousSurgeries = request.PreviousSurgeries;
         patient.AestheticProcedures = request.AestheticProcedures;
+        if (request.Contraindications is not null)
+        {
+            patient.Contraindications = request.Contraindications;
+        }
         patient.SunExposure = request.SunExposure;
         patient.Smoking = request.Smoking;
         patient.Alcohol = request.Alcohol;
         patient.PregnantOrBreastfeeding = request.PregnantOrBreastfeeding;
-        if (request.Contraindications is not null)
-        {
-            patient.Contraindications = new PatientContraindications
-            {
-                CosmeticsOrBotanicalAllergy = request.Contraindications.CosmeticsOrBotanicalAllergy,
-                SkinSensitivity = request.Contraindications.SkinSensitivity,
-                SensitizedFacialSkinOrWounds = request.Contraindications.SensitizedFacialSkinOrWounds,
-                UsesAcidsOrDermatologicTreatment = request.Contraindications.UsesAcidsOrDermatologicTreatment,
-                PacemakerOrImplantedDevice = request.Contraindications.PacemakerOrImplantedDevice,
-                EpilepsySeizuresOrCardiacIssue = request.Contraindications.EpilepsySeizuresOrCardiacIssue,
-                MetalImplantsInTreatmentArea = request.Contraindications.MetalImplantsInTreatmentArea,
-                PhotosensitivityOrLightTriggeredEpilepsy = request.Contraindications.PhotosensitivityOrLightTriggeredEpilepsy,
-                UsesPhotosensitizingMedication = request.Contraindications.UsesPhotosensitizingMedication,
-                OcularConditionRequiringLightPrecautions = request.Contraindications.OcularConditionRequiringLightPrecautions,
-                ActiveDermatologicCondition = request.Contraindications.ActiveDermatologicCondition,
-                RecentFacialProcedure = request.Contraindications.RecentFacialProcedure,
-                PregnantOrPossiblePregnancy = request.Contraindications.PregnantOrPossiblePregnancy,
-                Details = request.Contraindications.Details?.Trim()
-            };
-        }
         patient.UpdatedAt = _clock.UtcNow;
 
         var updated = await _repository.UpdateAsync(patient);

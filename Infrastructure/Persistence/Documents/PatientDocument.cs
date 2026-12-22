@@ -38,12 +38,12 @@ public sealed class PatientDocument
     [BsonElement("medications")] public string? Medications { get; set; }
     [BsonElement("previousSurgeries")] public string? PreviousSurgeries { get; set; }
     [BsonElement("aestheticProcedures")] public string? AestheticProcedures { get; set; }
+    [BsonElement("contraindications")] public PatientContraindicationsDocument? Contraindications { get; set; }
     [BsonElement("skinType")] public string? SkinType { get; set; }
     [BsonElement("sunExposure")] public string? SunExposure { get; set; }
     [BsonElement("smoking")] public bool Smoking { get; set; }
     [BsonElement("alcohol")] public bool Alcohol { get; set; }
     [BsonElement("pregnantOrBreastfeeding")] public bool PregnantOrBreastfeeding { get; set; }
-    [BsonElement("contraindications")] public PatientContraindicationsDocument? Contraindications { get; set; }
     [BsonElement("consent")] public bool Consent { get; set; }
     [BsonElement("notes")] public string? Notes { get; set; }
     [BsonElement("professionalNotes")] public List<PatientNoteDocument> ProfessionalNotes { get; set; } = [];
@@ -54,18 +54,18 @@ public sealed class PatientDocument
 public sealed class PatientContraindicationsDocument
 {
     [BsonElement("cosmeticsOrBotanicalAllergy")] public bool? CosmeticsOrBotanicalAllergy { get; set; }
-    [BsonElement("skinSensitivity")] public bool? SkinSensitivity { get; set; }
-    [BsonElement("sensitizedFacialSkinOrWounds")] public bool? SensitizedFacialSkinOrWounds { get; set; }
-    [BsonElement("usesAcidsOrDermatologicTreatment")] public bool? UsesAcidsOrDermatologicTreatment { get; set; }
-    [BsonElement("pacemakerOrImplantedDevice")] public bool? PacemakerOrImplantedDevice { get; set; }
-    [BsonElement("epilepsySeizuresOrCardiacIssue")] public bool? EpilepsySeizuresOrCardiacIssue { get; set; }
-    [BsonElement("metalImplantsInTreatmentArea")] public bool? MetalImplantsInTreatmentArea { get; set; }
-    [BsonElement("photosensitivityOrLightTriggeredEpilepsy")] public bool? PhotosensitivityOrLightTriggeredEpilepsy { get; set; }
+    [BsonElement("sensitiveSkin")] public bool? SensitiveSkin { get; set; }
+    [BsonElement("facialSkinSensitizedOrWounded")] public bool? FacialSkinSensitizedOrWounded { get; set; }
+    [BsonElement("usesAcidsOrDermatologicalTreatments")] public bool? UsesAcidsOrDermatologicalTreatments { get; set; }
+    [BsonElement("hasPacemakerOrImplantedDevice")] public bool? HasPacemakerOrImplantedDevice { get; set; }
+    [BsonElement("hasEpilepsyConvulsionsOrHeartProblems")] public bool? HasEpilepsyConvulsionsOrHeartProblems { get; set; }
+    [BsonElement("hasMetalImplantsInTreatmentArea")] public bool? HasMetalImplantsInTreatmentArea { get; set; }
+    [BsonElement("hasPhotosensitivityOrLightTriggeredEpilepsy")] public bool? HasPhotosensitivityOrLightTriggeredEpilepsy { get; set; }
     [BsonElement("usesPhotosensitizingMedication")] public bool? UsesPhotosensitizingMedication { get; set; }
-    [BsonElement("ocularConditionRequiringLightPrecautions")] public bool? OcularConditionRequiringLightPrecautions { get; set; }
-    [BsonElement("activeDermatologicCondition")] public bool? ActiveDermatologicCondition { get; set; }
-    [BsonElement("recentFacialProcedure")] public bool? RecentFacialProcedure { get; set; }
-    [BsonElement("pregnantOrPossiblePregnancy")] public bool? PregnantOrPossiblePregnancy { get; set; }
+    [BsonElement("hasEyeConditionRequiringLightCare")] public bool? HasEyeConditionRequiringLightCare { get; set; }
+    [BsonElement("hasRosaceaDermatitisPsoriasisOrActiveHerpes")] public bool? HasRosaceaDermatitisPsoriasisOrActiveHerpes { get; set; }
+    [BsonElement("hadRecentPeelingLaserOrFacialProcedure")] public bool? HadRecentPeelingLaserOrFacialProcedure { get; set; }
+    [BsonElement("isPregnantOrPossiblyPregnant")] public bool? IsPregnantOrPossiblyPregnant { get; set; }
     [BsonElement("details")] public string? Details { get; set; }
 }
 
