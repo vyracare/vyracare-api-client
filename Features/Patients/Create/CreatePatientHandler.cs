@@ -70,6 +70,23 @@ public sealed class CreatePatientHandler
             Smoking = request.Smoking,
             Alcohol = request.Alcohol,
             PregnantOrBreastfeeding = request.PregnantOrBreastfeeding,
+            Contraindications = request.Contraindications is null ? null : new PatientContraindications
+            {
+                CosmeticsOrBotanicalAllergy = request.Contraindications.CosmeticsOrBotanicalAllergy,
+                SkinSensitivity = request.Contraindications.SkinSensitivity,
+                SensitizedFacialSkinOrWounds = request.Contraindications.SensitizedFacialSkinOrWounds,
+                UsesAcidsOrDermatologicTreatment = request.Contraindications.UsesAcidsOrDermatologicTreatment,
+                PacemakerOrImplantedDevice = request.Contraindications.PacemakerOrImplantedDevice,
+                EpilepsySeizuresOrCardiacIssue = request.Contraindications.EpilepsySeizuresOrCardiacIssue,
+                MetalImplantsInTreatmentArea = request.Contraindications.MetalImplantsInTreatmentArea,
+                PhotosensitivityOrLightTriggeredEpilepsy = request.Contraindications.PhotosensitivityOrLightTriggeredEpilepsy,
+                UsesPhotosensitizingMedication = request.Contraindications.UsesPhotosensitizingMedication,
+                OcularConditionRequiringLightPrecautions = request.Contraindications.OcularConditionRequiringLightPrecautions,
+                ActiveDermatologicCondition = request.Contraindications.ActiveDermatologicCondition,
+                RecentFacialProcedure = request.Contraindications.RecentFacialProcedure,
+                PregnantOrPossiblePregnancy = request.Contraindications.PregnantOrPossiblePregnancy,
+                Details = request.Contraindications.Details?.Trim()
+            },
             Consent = request.Consent,
             Notes = request.Notes,
             ProfessionalNotes =
