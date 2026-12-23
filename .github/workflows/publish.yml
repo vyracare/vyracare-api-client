@@ -3,7 +3,10 @@ name: PUBLISH
 on:
   push:
     branches:
+      - develop
       - main
+      - release
+      - release/**
 
 permissions:
   contents: read
